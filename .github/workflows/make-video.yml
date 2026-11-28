@@ -236,6 +236,10 @@ jobs:
             python3 -c "import sys; sys.exit(0 if float('$d')>=float('$total')-0.6 else 1)" || { echo "final_$f.mp4 is too short: $d s, expected $total s"; exit 1; }
           done
           ls -la final_*.mp4
+      - name: Audio check of the finished video (report only)
+        continue-on-error: true
+        run: |
+          for f in final_v.mp4 final_h.mp4; do [ -f "$f" ] && python3 tools/audio_qa.py "$f" "${{ needs.prepare.outputs.ep }}"; done; true
       - name: Publish release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
